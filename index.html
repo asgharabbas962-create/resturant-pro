@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7ed;color:#242424;font-family:Arial,sans-serif}
+header{background:#b91c1c;color:white;padding:24px;text-align:center}
+header h1{margin:0}
+nav{display:flex;justify-content:center;gap:8px;background:#fff;padding:12px;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:10px;background:#ea580c;color:white;padding:12px;cursor:pointer;font-weight:bold}
+nav button{background:#242424}
+main{max-width:1000px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#991b1b,#f97316);color:white;padding:25px;border-radius:18px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.card{background:white;border-radius:16px;padding:15px;box-shadow:0 4px 15px #00000012}
+.food{font-size:65px;text-align:center;background:#fff3e0;border-radius:12px;padding:18px}
+.price{color:#ea580c;font-weight:bold}
+.card button{width:100%}
+.panel{display:none}
+.panel.active{display:block}
+.cart{background:white;border-radius:16px;padding:18px;margin-top:20px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:12px 0}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+.stat{font-size:30px;font-weight:bold;color:#ea580c}
+small{color:#777}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
 
+<header>
+<h1>🍴 Restaurant Pro</h1>
+<p>Fresh Food • Fast Service</p>
+</header>
+
+<nav>
+<button onclick="show('customer')">🍔 Menu</button>
+<button onclick="show('kitchen')">👨‍🍳 Kitchen</button>
+<button onclick="show('admin')">📊 Admin</button>
+</nav>
+
+<main>
+
+<section id="customer" class="panel active">
+
+<div class="hero">
+<h1>Delicious Food</h1>
+<p>Order your favourite meal today!</p>
+</div>
+
+<h2>Our Menu</h2>
+<div class="grid" id="menu"></div>
+
+<div class="cart">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<h3>Total: AED <span id="total">0</span></h3>
+
+<input id="name" placeholder="Customer Name">
+<input id="phone" type="tel" placeholder="Phone Number">
+
+<select id="orderType" onchange="changeType()">
+<option>Dine-in</option>
+<option>Takeaway</option>
+<option>Delivery</option>
+</select>
+
+<input id="details" placeholder="Table Number">
+
+<p>Payment: Cash</p>
+<button onclick="placeOrder()">Place Order</button>
+<p id="message"></p>
+</div>
+</section>
+
+<section id="kitchen" class="panel">
+<h2>👨‍🍳 Kitchen Dashboard</h2>
+<div id="orders"></div>
+</section>
+
+<section id="admin" class="panel">
+<h2>📊 Admin Dashboard</h2>
+<div class="grid">
+<div class="card">
+Total Orders
+<p class="stat" id="orderCount">0</p>
+</div>
+<div class="card">
+Completed Sales
+<p class="stat" id="sales">AED 0</p>
+</div>
+<div class="card">
+Pending Orders
+<p class="stat" id="pending">0</p>
+</div>
+</div>
+<h2>Order History</h2>
+<div id="history"></div>
+</section>
+
+</main>
+
+<footer>Restaurant Pro | Demo Version 1.0</footer>
+
+<script>
+const foods=[
+{name:'Chicken Burger',price:15,icon:'🍔'},
+{name:'Italian Pizza',price:30,icon:'🍕'},
+{name:'French Fries',price:10,icon:'🍟'},
+{name:'Chicken Sandwich',price:12,icon:'🥪'},
+{name:'Grilled Chicken',price:25,icon:'🍗'},
+{name:'Pasta',price:22,icon:'🍝'},
+{name:'Fresh Juice',price:8,icon:'🍹'},
+{name:'Ice Cream',price:7,icon:'🍨'}
+];
+
+let cart={};
+let orders=JSON.parse(localStorage.getItem('restaurantOrders')||'[]');
+
+function el(id){
+return document.getElementById(id);
+}
+
+function safe(value){
+return String(value).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+el(id).classList.add('active');
+renderOrders();
+window.scrollTo(0,0);
+}
+
+el('menu').innerHTML=foods.map((f,i)=>`
+<div class="card">
+<div class="food">${f.icon}</div>
+<h3>${f.name}</h3>
+<p class="price">AED ${f.price}</p>
+<button onclick="add(${i})">+ Add to Cart</button>
+</div>
+`).join('');
+
+function add(i){
+cart[i]=(cart[i]||0)+1;
+renderCart();
+}
+
+function remove(i){
+cart[i]--;
+if(cart[i]<=0)delete cart[i];
+renderCart();
+}
+
+function getTotal(){
+return Object.keys(cart).reduce((sum,i)=>sum+foods[i].price*cart[i],0);
+}
+
+function renderCart(){
+el('cartItems').innerHTML=Object.keys(cart).map(i=>`
+<div class="line">
+<span>${foods[i].name} × ${cart[i]}</span>
+<span>AED ${foods[i].price*cart[i]}</span>
+<button onclick="remove(${i})">−</button>
+</div>
+`).join('')||'Your cart is empty';
+
+el('total').textContent=getTotal();
+}
+
+function changeType(){
+const type=el('orderType').value;
+el('details').style.display=type==='Takeaway'?'none':'block';
+el('details').placeholder=type==='Delivery'?'Delivery Address':'Table Number';
+el('details').value='';
+}
+
+function placeOrder(){
+const name=el('name').value.trim();
+const phone=el('phone').value.trim();
+const type=el('orderType').value;
+const details=el('details').value.trim();
+
+if(!name||!phone||!getTotal()||(type!=='Takeaway'&&!details)){
+el('message').textContent='Please complete all required details and add food.';
+return;
+}
+
+orders.unshift({
+id:Date.now(),
+name,
+phone,
+type,
+details,
+items:Object.keys(cart).map(i=>foods[i].name+' × '+cart[i]),
+total:getTotal(),
+status:'New Order'
+});
+
+saveOrders();
+cart={};
+renderCart();
+el('message').textContent='✅ Order placed successfully!';
+}
+
+function saveOrders(){
+localStorage.setItem('restaurantOrders',JSON.stringify(orders));
+renderOrders();
+}
+
+function updateStatus(id,status){
+const order=orders.find(o=>o.id===id);
+if(order)order.status=status;
+saveOrders();
+}
+
+function renderOrders(){
+el('orders').innerHTML=orders.map(o=>`
+<div class="card" style="margin-bottom:12px">
+<h3>Order #${o.id}</h3>
+<p>${safe(o.name)} | ${safe(o.type)}</p>
+<p>${safe(o.details)}</p>
+<p>${o.items.map(safe).join('<br>')}</p>
+<h3>AED ${o.total}</h3>
+<p>Status: ${safe(o.status)}</p>
+<button onclick="updateStatus(${o.id},'Preparing')">Preparing</button>
+<button onclick="updateStatus(${o.id},'Ready')">Ready</button>
+<button onclick="updateStatus(${o.id},'Completed')">Completed</button>
+</div>
+`).join('')||'No orders yet';
+
+el('orderCount').textContent=orders.length;
+
+el('sales').textContent='AED '+orders.filter(o=>o.status==='Completed').reduce((s,o)=>s+o.total,0);
+
+el('pending').textContent=orders.filter(o=>o.status!=='Completed').length;
+
+el('history').innerHTML=orders.map(o=>`
+<div class="card" style="margin-bottom:10px">
+<strong>${safe(o.name)}</strong>
+<p>${safe(o.type)} | AED ${o.total}</p>
+<p>${safe(o.status)}</p>
+</div>
+`).join('')||'No sales yet';
+}
+
+renderCart();
+renderOrders();
+</script>
+
+</body>
+</html>
