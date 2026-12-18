@@ -3,256 +3,500 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restaurant Pro</title>
+<title>Urban Bistro | Restaurant Demo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff7ed;color:#242424;font-family:Arial,sans-serif}
-header{background:#b91c1c;color:white;padding:24px;text-align:center}
-header h1{margin:0}
-nav{display:flex;justify-content:center;gap:8px;background:#fff;padding:12px;position:sticky;top:0;z-index:5}
-button{border:0;border-radius:10px;background:#ea580c;color:white;padding:12px;cursor:pointer;font-weight:bold}
-nav button{background:#242424}
-main{max-width:1000px;margin:auto;padding:16px}
-.hero{background:linear-gradient(120deg,#991b1b,#f97316);color:white;padding:25px;border-radius:18px;margin-bottom:20px}
+:root{--green:#176b49;--bg:#f7f7f2;--ink:#17251e}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{background:#102c21;color:white;padding:18px}
+header h2{margin:0}
+header small{color:#b9d9c9}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:white;position:sticky;top:0;z-index:10}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:white;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+nav button,.secondary{background:#e6eee8;color:#173c29}
+nav button.active{background:var(--green);color:white}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#143d2b,#327c53);color:white;padding:28px;border-radius:22px;margin-bottom:20px}
+.hero h1{font-size:30px;margin:8px 0}
+.hero p{color:#d6ebde}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.card{background:white;border-radius:16px;padding:15px;box-shadow:0 4px 15px #00000012}
-.food{font-size:65px;text-align:center;background:#fff3e0;border-radius:12px;padding:18px}
-.price{color:#ea580c;font-weight:bold}
-.card button{width:100%}
-.panel{display:none}
-.panel.active{display:block}
-.cart{background:white;border-radius:16px;padding:18px;margin-top:20px}
-.line{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #eee;padding:12px 0}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
-.stat{font-size:30px;font-weight:bold;color:#ea580c}
-small{color:#777}
-footer{text-align:center;padding:25px;color:#777}
+.card{background:white;border:1px solid #e1e7e1;border-radius:18px;padding:16px;margin-bottom:12px}
+.food{overflow:hidden;padding:0}
+.food img{width:100%;height:135px;object-fit:cover;background:#ddd}
+.foodbody{padding:14px}
+.food h3{margin:0 0 6px}
+.muted{color:#728077;font-size:13px}
+.price{font-weight:800;color:var(--green)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chips{display:flex;gap:8px;overflow:auto;margin:15px 0}
+.chips button{white-space:nowrap}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d3ddd4;border-radius:10px;background:white;font:inherit;margin:6px 0 12px}
+label{font-weight:600}
+.page{display:none}
+.page.active{display:block}
+.danger{background:#b83c3c}
+.badge{display:inline-block;background:#e1f3e7;color:#176b49;padding:6px 10px;border-radius:20px;font-size:12px}
+.total{font-size:24px;font-weight:800}
+.full{width:100%}
+.stat{font-size:27px;font-weight:800;color:var(--green)}
+hr{border:0;border-top:1px solid #e1e7e1;margin:15px 0}
+footer{text-align:center;padding:25px;color:#728077}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102c21;color:white;padding:14px 22px;border-radius:12px;display:none;z-index:99;max-width:90%}
 </style>
 </head>
 <body>
-
 <header>
-<h1>🍴 Restaurant Pro</h1>
-<p>Fresh Food • Fast Service</p>
+<h2>🍴 Urban Bistro</h2>
+<small>Fresh Food • Great Taste • Dubai</small>
 </header>
 
 <nav>
-<button onclick="show('customer')">🍔 Menu</button>
-<button onclick="show('kitchen')">👨‍🍳 Kitchen</button>
-<button onclick="show('admin')">📊 Admin</button>
+<button class="active" onclick="go('home',this)">Home</button>
+<button onclick="go('menu',this)">Menu</button>
+<button onclick="go('cart',this)">Cart (<span id="count">0</span>)</button>
+<button onclick="go('orders',this)">Orders</button>
+<button onclick="go('kitchen',this)">Kitchen</button>
+<button onclick="go('admin',this)">Admin</button>
 </nav>
 
 <main>
-
-<section id="customer" class="panel active">
-
+<section id="home" class="page active">
 <div class="hero">
-<h1>Delicious Food</h1>
-<p>Order your favourite meal today!</p>
+<small>WELCOME TO URBAN BISTRO</small>
+<h1>Good Food.<br>Great Moments.</h1>
+<p>Enjoy freshly prepared meals.</p>
+<button onclick="go('menu')">Order Now →</button>
 </div>
+<h2>Popular Dishes</h2>
+<div id="popular" class="grid"></div>
+<div class="card">
+<h3>Restaurant Services</h3>
+<p>🍽️ Dine In</p>
+<p>🛍️ Takeaway</p>
+<p>🛵 Home Delivery</p>
+</div>
+</section>
 
+<section id="menu" class="page">
 <h2>Our Menu</h2>
-<div class="grid" id="menu"></div>
+<input id="search" placeholder="Search food..." oninput="renderMenu()">
+<div class="chips">
+<button onclick="category('All')">All</button>
+<button onclick="category('Pizza')">Pizza</button>
+<button onclick="category('Burger')">Burgers</button>
+<button onclick="category('Meals')">Meals</button>
+<button onclick="category('Drinks')">Drinks</button>
+</div>
+<div id="menuItems" class="grid"></div>
+</section>
 
-<div class="cart">
-<h2>🛒 Your Cart</h2>
+<section id="cart" class="page">
+<h2>Your Cart</h2>
 <div id="cartItems"></div>
-<h3>Total: AED <span id="total">0</span></h3>
+<div class="card">
+<div class="row">
+<strong>Subtotal</strong>
+<span id="subtotal">AED 0.00</span>
+</div>
+<div class="row">
+<strong>Delivery Fee</strong>
+<span id="fee">AED 0.00</span>
+</div>
+<hr>
+<div class="row">
+<strong>Total</strong>
+<span id="total" class="total">AED 0.00</span>
+</div>
+</div>
+</section>
 
-<input id="name" placeholder="Customer Name">
-<input id="phone" type="tel" placeholder="Phone Number">
+<section id="orders" class="page">
+<h2>My Orders</h2>
+<div id="orderList"></div>
+</section>
 
+<section id="kitchen" class="page">
+<h2>Kitchen Dashboard</h2>
+<p class="muted">Manage incoming food orders</p>
+<div id="kitchenList"></div>
+</section>
+
+<section id="admin" class="page">
+<h2>Restaurant Admin</h2>
+<div id="stats" class="grid"></div>
+<div id="adminOrders"></div>
+</section>
+</main>
+<footer>Urban Bistro • Interactive Restaurant Demo</footer>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'AED '+Number(n).toFixed(2);
+
+const foods=[
+{id:1,name:'Margherita Pizza',cat:'Pizza',price:29,img:'1574071318508-1cdbab80d002'},
+{id:2,name:'Pepperoni Pizza',cat:'Pizza',price:39,img:'1628840042765-356cda07504e'},
+{id:3,name:'Classic Beef Burger',cat:'Burger',price:25,img:'1568901346375-23c9450c58cd'},
+{id:4,name:'Chicken Burger',cat:'Burger',price:22,img:'1606755962773-d324e0a13086'},
+{id:5,name:'Grilled Chicken',cat:'Meals',price:35,img:'1532550907401-a500c9a57435'},
+{id:6,name:'French Fries',cat:'Meals',price:12,img:'1573080496219-bb080dd4f877'},
+{id:7,name:'Fresh Orange Juice',cat:'Drinks',price:15,img:'1613478223719-2ab802602423'},
+{id:8,name:'Iced Coffee',cat:'Drinks',price:18,img:'1517701604599-bb29b565090c'}
+];
+
+function read(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))||fallback}
+catch(e){return fallback}
+}
+
+let cart=read('bistroCart',[]);
+let orders=read('bistroOrders',[]);
+let selected='All';
+
+function save(){
+localStorage.setItem('bistroCart',JSON.stringify(cart));
+localStorage.setItem('bistroOrders',JSON.stringify(orders));
+}
+
+function toast(message){
+$('toast').textContent=message;
+$('toast').style.display='block';
+setTimeout(()=>$('toast').style.display='none',2200);
+}
+
+function go(page,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(page).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+else{
+const index=['home','menu','cart','orders','kitchen','admin'].indexOf(page);
+document.querySelectorAll('nav button')[index]?.classList.add('active');
+}
+if(page==='cart')renderCart();
+if(page==='orders')renderOrders();
+if(page==='kitchen')renderKitchen();
+if(page==='admin')renderAdmin();
+window.scrollTo(0,0);
+}
+
+function foodCard(f){
+return `<div class="card food">
+<img loading="lazy" src="https://images.unsplash.com/photo-${f.img}?w=500&auto=format&fit=crop" alt="${f.name}">
+<div class="foodbody">
+<h3>${f.name}</h3>
+<p class="muted">${f.cat} • Freshly prepared</p>
+<p class="price">${money(f.price)}</p>
+<button class="full" onclick="add(${f.id})">+ Add to Cart</button>
+</div></div>`;
+}
+
+function renderMenu(){
+const q=$('search').value.toLowerCase();
+$('menuItems').innerHTML=foods.filter(f=>
+(selected==='All'||f.cat===selected)&&
+f.name.toLowerCase().includes(q)
+).map(foodCard).join('')||'<p>No items found.</p>';
+}
+
+function category(c){
+selected=c;
+renderMenu();
+}
+
+function add(id){
+const item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id,qty:1});
+save();
+renderCart();
+toast('Added to cart ✓');
+}
+
+function quantity(id,n){
+const item=cart.find(x=>x.id===id);
+if(!item)return;
+item.qty+=n;
+cart=cart.filter(x=>x.qty>0);
+save();
+renderCart();
+}
+
+function subtotal(){
+return cart.reduce((sum,x)=>sum+foods.find(f=>f.id===x.id).price*x.qty,0);
+}
+</script>
+<script>
+$('cart').insertAdjacentHTML('beforeend',`
+<div class="card">
+<h3>Checkout</h3>
+<label>Order Type</label>
 <select id="orderType" onchange="changeType()">
-<option>Dine-in</option>
+<option>Dine In</option>
 <option>Takeaway</option>
 <option>Delivery</option>
 </select>
 
-<input id="details" placeholder="Table Number">
-
-<p>Payment: Cash</p>
-<button onclick="placeOrder()">Place Order</button>
-<p id="message"></p>
+<div id="tableBox">
+<label>Table Number</label>
+<input id="tableNo" type="number" min="1" max="30" placeholder="Enter table number">
 </div>
-</section>
 
-<section id="kitchen" class="panel">
-<h2>👨‍🍳 Kitchen Dashboard</h2>
-<div id="orders"></div>
-</section>
+<label>Customer Name</label>
+<input id="customer" placeholder="Your name">
 
-<section id="admin" class="panel">
-<h2>📊 Admin Dashboard</h2>
-<div class="grid">
-<div class="card">
-Total Orders
-<p class="stat" id="orderCount">0</p>
+<div id="deliveryBox" style="display:none">
+<label>Mobile Number</label>
+<input id="mobile" type="tel" placeholder="05XXXXXXXX">
+<label>Delivery Address</label>
+<textarea id="address" placeholder="Building, street and area"></textarea>
 </div>
-<div class="card">
-Completed Sales
-<p class="stat" id="sales">AED 0</p>
+
+<label>Payment Method</label>
+<select id="payment">
+<option>Cash</option>
+</select>
+
+<label>Special Instructions</label>
+<textarea id="notes" placeholder="Optional"></textarea>
+<button id="placeBtn" class="full" onclick="placeOrder()">Place Order</button>
 </div>
-<div class="card">
-Pending Orders
-<p class="stat" id="pending">0</p>
-</div>
-</div>
-<h2>Order History</h2>
-<div id="history"></div>
-</section>
+`);
 
-</main>
-
-<footer>Restaurant Pro | Demo Version 1.0</footer>
-
-<script>
-const foods=[
-{name:'Chicken Burger',price:15,icon:'🍔'},
-{name:'Italian Pizza',price:30,icon:'🍕'},
-{name:'French Fries',price:10,icon:'🍟'},
-{name:'Chicken Sandwich',price:12,icon:'🥪'},
-{name:'Grilled Chicken',price:25,icon:'🍗'},
-{name:'Pasta',price:22,icon:'🍝'},
-{name:'Fresh Juice',price:8,icon:'🍹'},
-{name:'Ice Cream',price:7,icon:'🍨'}
-];
-
-let cart={};
-let orders=JSON.parse(localStorage.getItem('restaurantOrders')||'[]');
-
-function el(id){
-return document.getElementById(id);
-}
-
-function safe(value){
-return String(value).replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;',
-'"':'&quot;',"'":'&#39;'
-}[c]));
-}
-
-function show(id){
-document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-el(id).classList.add('active');
-renderOrders();
-window.scrollTo(0,0);
-}
-
-el('menu').innerHTML=foods.map((f,i)=>`
-<div class="card">
-<div class="food">${f.icon}</div>
-<h3>${f.name}</h3>
-<p class="price">AED ${f.price}</p>
-<button onclick="add(${i})">+ Add to Cart</button>
-</div>
-`).join('');
-
-function add(i){
-cart[i]=(cart[i]||0)+1;
-renderCart();
-}
-
-function remove(i){
-cart[i]--;
-if(cart[i]<=0)delete cart[i];
-renderCart();
-}
-
-function getTotal(){
-return Object.keys(cart).reduce((sum,i)=>sum+foods[i].price*cart[i],0);
-}
-
-function renderCart(){
-el('cartItems').innerHTML=Object.keys(cart).map(i=>`
-<div class="line">
-<span>${foods[i].name} × ${cart[i]}</span>
-<span>AED ${foods[i].price*cart[i]}</span>
-<button onclick="remove(${i})">−</button>
-</div>
-`).join('')||'Your cart is empty';
-
-el('total').textContent=getTotal();
+function deliveryFee(){
+return cart.length&&$('orderType').value==='Delivery'?5:0;
 }
 
 function changeType(){
-const type=el('orderType').value;
-el('details').style.display=type==='Takeaway'?'none':'block';
-el('details').placeholder=type==='Delivery'?'Delivery Address':'Table Number';
-el('details').value='';
+const type=$('orderType').value;
+$('tableBox').style.display=type==='Dine In'?'block':'none';
+$('deliveryBox').style.display=type==='Delivery'?'block':'none';
+renderCart();
+}
+
+function renderCart(){
+$('count').textContent=cart.reduce((s,x)=>s+x.qty,0);
+$('cartItems').innerHTML=cart.map(x=>{
+const f=foods.find(y=>y.id===x.id);
+return `<div class="card">
+<div class="row">
+<div>
+<strong>${f.name}</strong>
+<p class="price">${money(f.price*x.qty)}</p>
+</div>
+<div class="row">
+<button class="secondary" onclick="quantity(${x.id},-1)">−</button>
+<strong>${x.qty}</strong>
+<button onclick="quantity(${x.id},1)">+</button>
+</div>
+</div></div>`;
+}).join('')||'<div class="card">Your cart is empty.</div>';
+
+$('subtotal').textContent=money(subtotal());
+$('fee').textContent=money(deliveryFee());
+$('total').textContent=money(subtotal()+deliveryFee());
+$('placeBtn').disabled=!cart.length;
 }
 
 function placeOrder(){
-const name=el('name').value.trim();
-const phone=el('phone').value.trim();
-const type=el('orderType').value;
-const details=el('details').value.trim();
+if(!cart.length)return toast('Your cart is empty');
 
-if(!name||!phone||!getTotal()||(type!=='Takeaway'&&!details)){
-el('message').textContent='Please complete all required details and add food.';
-return;
-}
+const type=$('orderType').value;
+const name=$('customer').value.trim();
+const table=Number($('tableNo').value);
 
-orders.unshift({
+if(!name)return toast('Enter customer name');
+if(type==='Dine In'&&(!Number.isInteger(table)||table<1||table>30))
+return toast('Enter a valid table number');
+
+if(type==='Delivery'&&(!$('mobile').value.trim()||!$('address').value.trim()))
+return toast('Enter mobile and address');
+
+const order={
 id:Date.now(),
 name,
-phone,
 type,
-details,
-items:Object.keys(cart).map(i=>foods[i].name+' × '+cart[i]),
-total:getTotal(),
-status:'New Order'
-});
+table:type==='Dine In'?table:'',
+mobile:type==='Delivery'?$('mobile').value:'',
+address:type==='Delivery'?$('address').value:'',
+notes:$('notes').value,
+payment:'Cash',
+items:cart.map(x=>({...foods.find(f=>f.id===x.id),qty:x.qty})),
+total:subtotal()+deliveryFee(),
+status:'New',
+date:new Date().toISOString()
+};
 
-saveOrders();
-cart={};
+orders.unshift(order);
+cart=[];
+save();
 renderCart();
-el('message').textContent='✅ Order placed successfully!';
+go('orders');
+toast('Order placed successfully ✓');
+}
+</script>
+<script>
+function safe(value){
+return String(value??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
 }
 
-function saveOrders(){
-localStorage.setItem('restaurantOrders',JSON.stringify(orders));
+function orderCard(o,mode){
+return `<div class="card">
+<div class="row">
+<strong>Order #${String(o.id).slice(-6)}</strong>
+<span class="badge">${safe(o.status)}</span>
+</div>
+<p>${safe(o.name)} • ${safe(o.type)}</p>
+${o.table?`<p>Table: ${o.table}</p>`:''}
+${o.address?`<p>Address: ${safe(o.address)}</p>`:''}
+${o.mobile?`<p>Mobile: ${safe(o.mobile)}</p>`:''}
+<hr>
+${o.items.map(i=>`<p>${i.qty} × ${safe(i.name)}</p>`).join('')}
+${o.notes?`<p>Notes: ${safe(o.notes)}</p>`:''}
+<hr>
+<div class="row">
+<strong>${money(o.total)}</strong>
+<small>${safe(o.payment)}</small>
+</div>
+<p class="muted">${new Date(o.date).toLocaleString('en-GB',{timeZone:'Asia/Dubai'})}</p>
+
+${mode==='kitchen'&&o.status==='New'?
+`<button class="full" onclick="status(${o.id},'Preparing')">Start Preparing</button>`:''}
+
+${mode==='kitchen'&&o.status==='Preparing'?
+`<button class="full" onclick="status(${o.id},'Ready')">Mark Ready</button>`:''}
+
+${mode!=='customer'&&o.status==='Ready'?
+`<button class="full" onclick="status(${o.id},'Completed')">Complete Order</button>`:''}
+
+${mode==='admin'&&!['Completed','Cancelled'].includes(o.status)?
+`<button class="danger full" style="margin-top:8px" onclick="status(${o.id},'Cancelled')">Cancel Order</button>`:''}
+</div>`;
+}
+
+function status(id,value){
+const o=orders.find(x=>x.id===id);
+if(!o)return;
+o.status=value;
+save();
 renderOrders();
-}
-
-function updateStatus(id,status){
-const order=orders.find(o=>o.id===id);
-if(order)order.status=status;
-saveOrders();
+renderKitchen();
+renderAdmin();
+toast('Order updated ✓');
 }
 
 function renderOrders(){
-el('orders').innerHTML=orders.map(o=>`
-<div class="card" style="margin-bottom:12px">
-<h3>Order #${o.id}</h3>
-<p>${safe(o.name)} | ${safe(o.type)}</p>
-<p>${safe(o.details)}</p>
-<p>${o.items.map(safe).join('<br>')}</p>
-<h3>AED ${o.total}</h3>
-<p>Status: ${safe(o.status)}</p>
-<button onclick="updateStatus(${o.id},'Preparing')">Preparing</button>
-<button onclick="updateStatus(${o.id},'Ready')">Ready</button>
-<button onclick="updateStatus(${o.id},'Completed')">Completed</button>
-</div>
-`).join('')||'No orders yet';
-
-el('orderCount').textContent=orders.length;
-
-el('sales').textContent='AED '+orders.filter(o=>o.status==='Completed').reduce((s,o)=>s+o.total,0);
-
-el('pending').textContent=orders.filter(o=>o.status!=='Completed').length;
-
-el('history').innerHTML=orders.map(o=>`
-<div class="card" style="margin-bottom:10px">
-<strong>${safe(o.name)}</strong>
-<p>${safe(o.type)} | AED ${o.total}</p>
-<p>${safe(o.status)}</p>
-</div>
-`).join('')||'No sales yet';
+$('orderList').innerHTML=orders.map(o=>orderCard(o,'customer')).join('')||
+'<div class="card">No orders yet.</div>';
 }
 
+function renderKitchen(){
+$('kitchenList').innerHTML=orders.filter(o=>
+!['Completed','Cancelled'].includes(o.status)
+).map(o=>orderCard(o,'kitchen')).join('')||
+'<div class="card">No pending orders.</div>';
+}
+
+function dubaiDate(date){
+return new Intl.DateTimeFormat('en-CA',{
+timeZone:'Asia/Dubai',
+year:'numeric',month:'2-digit',day:'2-digit'
+}).format(new Date(date));
+}
+
+function renderAdmin(){
+const today=dubaiDate(new Date());
+const completed=orders.filter(o=>o.status==='Completed');
+const daily=completed.filter(o=>dubaiDate(o.date)===today);
+const monthly=completed.filter(o=>dubaiDate(o.date).slice(0,7)===today.slice(0,7));
+
+$('stats').innerHTML=`
+<div class="card"><small>Total Orders</small>
+<div class="stat">${orders.length}</div></div>
+<div class="card"><small>Pending</small>
+<div class="stat">${orders.filter(o=>!['Completed','Cancelled'].includes(o.status)).length}</div></div>
+<div class="card"><small>Today's Sales</small>
+<div class="stat">${money(daily.reduce((s,o)=>s+o.total,0))}</div></div>
+<div class="card"><small>Monthly Sales</small>
+<div class="stat">${money(monthly.reduce((s,o)=>s+o.total,0))}</div></div>`;
+
+$('adminOrders').innerHTML='<h3>All Orders</h3>'+
+(orders.map(o=>orderCard(o,'admin')).join('')||
+'<div class="card">No orders available.</div>');
+}
+</script>
+<script>
+$('admin').insertAdjacentHTML('beforeend',`
+<div class="card">
+<h3>Table QR Code</h3>
+<p class="muted">Generate a QR code for each restaurant table.</p>
+<label>Select Table</label>
+<select id="qrTable" onchange="generateQR()">
+${Array.from({length:30},(_,i)=>
+`<option value="${i+1}">Table ${i+1}</option>`).join('')}
+</select>
+<div style="text-align:center">
+<img id="qrImage" width="180" height="180" alt="Table QR code">
+<p id="qrLink" style="overflow-wrap:anywhere;font-size:12px"></p>
+</div>
+<button class="full" onclick="window.print()">Print QR Code</button>
+</div>
+
+<div class="card">
+<h3>Demo Settings</h3>
+<p class="muted">Clear all demo orders before presenting to a new customer.</p>
+<button class="danger full" onclick="resetDemo()">Reset Demo Data</button>
+</div>
+`);
+
+function generateQR(){
+const url=new URL(location.href);
+url.search='';
+url.hash='';
+url.searchParams.set('table',$('qrTable').value);
+
+$('qrImage').src=
+'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+
+encodeURIComponent(url.href);
+
+$('qrLink').textContent=url.href;
+}
+
+function resetDemo(){
+if(!confirm('Clear all demo orders and cart?'))return;
+orders=[];
+cart=[];
+save();
 renderCart();
 renderOrders();
-</script>
+renderKitchen();
+renderAdmin();
+toast('Demo reset successfully');
+}
 
+$('popular').innerHTML=foods.slice(0,4).map(foodCard).join('');
+renderMenu();
+renderCart();
+renderOrders();
+renderKitchen();
+renderAdmin();
+generateQR();
+
+const tableParam=Number(new URLSearchParams(location.search).get('table'));
+if(Number.isInteger(tableParam)&&tableParam>=1&&tableParam<=30){
+$('tableNo').value=tableParam;
+$('orderType').value='Dine In';
+changeType();
+go('menu');
+toast('Welcome to Table '+tableParam);
+}
+</script>
 </body>
 </html>
