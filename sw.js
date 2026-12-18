@@ -1,4 +1,4 @@
-const CACHE = 'urban-bistro-v1';
+const CACHE = 'urban-bistro-v2';
 
 const FILES = [
   './',
