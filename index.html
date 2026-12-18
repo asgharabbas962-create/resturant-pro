@@ -510,6 +510,129 @@ if ('serviceWorker' in navigator) {
     .catch(error => console.log(error));
   });
 }
-</script>  
+</script>
+  <script>
+const originalOrderCard = orderCard;
+
+orderCard = function(o, mode) {
+  let html = originalOrderCard(o, mode);
+
+  const delivery = o.type === 'Delivery';
+
+  const steps = delivery
+    ? ['New','Preparing','Ready','On the Way','Completed']
+    : ['New','Preparing','Ready','Completed'];
+
+  const labels = {
+    'New':'Order Received',
+    'Preparing':'Preparing Food',
+    'Ready':'Food Ready',
+    'On the Way':'On the Way',
+    'Completed':delivery?'Delivered':'Completed'
+  };
+
+  const current = steps.indexOf(o.status);
+
+  if(mode === 'customer' && o.status !== 'Cancelled'){
+    html += `<div class="card">
+    <h3>Order Tracking</h3>
+    ${steps.map((s,i)=>`
+    <div style="padding:12px;color:${i<=current?'#176b49':'#999'}">
+    ${i<=current?'●':'○'} ${labels[s]}
+    </div>`).join('')}
+    </div>`;
+  }
+
+  if(delivery && o.status === 'Ready'){
+    html = html.replace(
+      /<button[^>]*>Complete Order<\/button>/g,
+      ''
+    );
+
+    if(mode === 'kitchen' || mode === 'admin'){
+      html += `<button class="full"
+      onclick="status(${o.id},'On the Way')">
+      Dispatch Delivery
+      </button>`;
+    }
+  }
+
+  return html;
+};
+
+document.querySelector('nav').insertAdjacentHTML(
+'beforeend',
+`<button onclick="go('delivery',this)">
+Delivery
+</button>`
+);
+
+document.querySelector('main').insertAdjacentHTML(
+'beforeend',
+`<section id="delivery" class="page">
+<h2>Delivery Dashboard</h2>
+<div id="deliveryList"></div>
+</section>`
+);
+
+function renderDelivery(){
+  $('deliveryList').innerHTML = orders
+  .filter(o=>o.type==='Delivery' &&
+  !['Completed','Cancelled'].includes(o.status))
+  .map(o=>`
+  ${orderCard(o,'customer')}
+  <div class="card">
+  <label>Driver Name</label>
+  <input placeholder="Driver name"
+  value="${safe(o.driver||'')}"
+  onchange="saveDriver(${o.id},'driver',this.value)">
+
+  <label>Driver Mobile</label>
+  <input type="tel" placeholder="Mobile number"
+  value="${safe(o.driverMobile||'')}"
+  onchange="saveDriver(${o.id},'driverMobile',this.value)">
+
+  ${o.status==='Ready'?`
+  <button class="full"
+  onclick="status(${o.id},'On the Way')">
+  Start Delivery
+  </button>`:''}
+
+  ${o.status==='On the Way'?`
+  <button class="full"
+  onclick="status(${o.id},'Completed')">
+  Mark Delivered
+  </button>`:''}
+  </div>`).join('') ||
+  '<div class="card">No active deliveries.</div>';
+}
+
+function saveDriver(id,key,value){
+  const o=orders.find(x=>x.id===id);
+  if(o){
+    o[key]=value;
+    save();
+  }
+}
+
+const oldGo=go;
+
+go=function(page,button){
+  oldGo(page,button);
+  if(page==='delivery')renderDelivery();
+};
+
+const oldStatus=status;
+
+status=function(id,value){
+  oldStatus(id,value);
+  renderDelivery();
+};
+
+renderOrders();
+renderKitchen();
+renderAdmin();
+renderDelivery();
+</script>
 </body>
 </html>
