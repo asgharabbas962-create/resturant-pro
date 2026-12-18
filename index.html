@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#176b49">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urban Bistro | Restaurant Demo</title>
@@ -498,5 +502,14 @@ go('menu');
 toast('Welcome to Table '+tableParam);
 }
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('PWA Ready'))
+    .catch(error => console.log(error));
+  });
+}
+</script>  
 </body>
 </html>
